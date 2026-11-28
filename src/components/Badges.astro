@@ -1,0 +1,29 @@
+---
+import { achievements } from '../data/achievements';
+import { fmtMonth } from '../lib/utils';
+interface Props { mini?: boolean }
+const { mini = false } = Astro.props;
+const unlocked = achievements.filter((a) => a.unlocked).length;
+---
+{mini ? (
+  <div class="badge-mini" aria-label={`${unlocked} of ${achievements.length} achievements unlocked`}>
+    {achievements.map((a) => <span class={a.unlocked ? '' : 'locked'} title={a.unlocked ? a.title : 'Locked'}>{a.icon}</span>)}
+  </div>
+) : (
+  <>
+    <div class="ach-count">
+      {unlocked}/{achievements.length} unlocked
+      <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax={achievements.length} aria-valuenow={unlocked}><i style={`width:${(unlocked / achievements.length) * 100}%`}></i></div>
+    </div>
+    <div class="badges">
+      {achievements.map((a) => (
+        <article class={`badge ${a.unlocked ? '' : 'locked'}`} data-rarity={a.rarity}>
+          <span class="ic" aria-hidden="true">{a.icon}</span>
+          <h3>{a.unlocked ? a.title : 'Locked'}{!a.unlocked && <span class="sr-only"> achievement</span>}</h3>
+          <p>{a.description}</p>
+          <div class="meta"><span class="rar">{a.rarity}</span><span>{a.unlocked ? `🔓 ${a.date ? fmtMonth(a.date) : 'unlocked'}` : '🔒 locked'}</span></div>
+        </article>
+      ))}
+    </div>
+  </>
+)}

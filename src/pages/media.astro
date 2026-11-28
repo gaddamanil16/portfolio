@@ -1,0 +1,26 @@
+---
+import Base from '../layouts/Base.astro';
+import YouTubeCards from '../components/YouTubeCards.astro';
+import InstagramCard from '../components/InstagramCard.astro';
+import { media } from '../data/media';
+import { getLatestVideos } from '../lib/youtube';
+const { source } = await getLatestVideos();
+---
+<Base title="Media" description="Videos and short-form content from Tech Tactics with AG." file="media.tsx">
+  <h1 class="page-title">Media<span class="c"> // media.tsx</span></h1>
+  <p class="lead">Videos and short-form content. Click a thumbnail to play it here.</p>
+
+  <section class="sect">
+    <div class="sect-head">
+      <h2>youtube <span class="cmt">{media.youtube.handle}</span></h2>
+      <a class="more-link" href={media.youtube.url} rel="noopener" target="_blank">open channel ↗</a>
+    </div>
+    <YouTubeCards />
+    {source === 'fallback' && <p class="cmt" style="margin-top:10px">Showing cached videos; the live feed was unavailable at build time.</p>}
+  </section>
+
+  <section class="sect">
+    <div class="sect-head"><h2>instagram</h2></div>
+    <InstagramCard />
+  </section>
+</Base>

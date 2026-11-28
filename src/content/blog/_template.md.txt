@@ -1,0 +1,22 @@
+---
+# Copy this file to  src/content/blog/my-post-slug.md  (or .mdx) and edit.
+# The filename (without extension) becomes the URL:  /blog/my-post-slug
+title: "Your post title"
+description: "One or two sentences shown in lists, RSS and social previews."
+date: 2026-01-31          # YYYY-MM-DD
+# updated: 2026-02-10     # optional
+tags: ["engineering"]     # 1-2 of: ai, engineering, python, devops, security, healthcare (keep the set small)
+draft: false              # true = visible in `npm run dev` only, hidden in production
+---
+
+Write Markdown here. Reading time is calculated automatically.
+
+## A heading
+
+- Lists, **bold**, `inline code`, [links](https://example.com)
+
+```ts
+const hello = (name: string) => `Hello, ${name}`;
+```
+
+> In `.mdx` files you can also import and use components.

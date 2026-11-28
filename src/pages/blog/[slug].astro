@@ -1,0 +1,39 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { getPosts, fmtDate, minutesRead, slugifyTag } from '../../lib/utils';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post, i) => ({
+    params: { slug: post.id },
+    props: { post, newer: posts[i - 1], older: posts[i + 1] },
+  }));
+}
+const { post, newer, older } = Astro.props;
+const { Content } = await render(post);
+---
+<Base title={post.data.title} description={post.data.description} file={`${post.id}.md`} crumbs={['portfolio', 'blog', `${post.id}.md`]} type="article">
+  <article class="article">
+    <p class="post-meta"><a href="/blog">← blog</a></p>
+    <h1 class="post-h1">{post.data.title}{post.data.draft && <span class="draft-pill">draft</span>}</h1>
+    <div class="post-meta">
+      <time datetime={post.data.date.toISOString()}>{fmtDate(post.data.date)}</time>
+      {post.data.updated && <span>(updated {fmtDate(post.data.updated)})</span>}
+      {!post.data.externalUrl && <span>{minutesRead(post)} min read</span>}
+      <span class="tags">{post.data.tags.map((t) => <a class="tag" href={`/blog/tags/${slugifyTag(t)}`}>#{t}</a>)}</span>
+    </div>
+    {post.data.externalUrl ? (
+      <div class="prose">
+        <Content />
+        <p><a class="btn primary" href={post.data.externalUrl} rel="noopener" target="_blank">Read the full story on Medium ↗</a></p>
+      </div>
+    ) : (
+      <div class="prose"><Content /></div>
+    )}
+    <nav class="pager" aria-label="More posts">
+      {older ? <a href={`/blog/${older.id}`}>← {older.data.title}</a> : <span></span>}
+      {newer ? <a href={`/blog/${newer.id}`}>{newer.data.title} →</a> : <span></span>}
+    </nav>
+  </article>
+</Base>

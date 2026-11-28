@@ -1,0 +1,29 @@
+---
+import { profile } from '../data/site';
+import { social } from '../data/social';
+const links = social.filter((s) => s.url);
+---
+<div class="codeview" role="region" aria-label="package.json style contact info" tabindex="0">
+  <ol>
+    <li><span class="hl-p">{'{'}</span></li>
+    <li style="--i:2"><span class="hl-k">"name"</span><span class="hl-p">: </span><span class="hl-s">"{profile.handle}"</span><span class="hl-p">,</span></li>
+    <li style="--i:2"><span class="hl-k">"version"</span><span class="hl-p">: </span><span class="hl-s">"1.0.0"</span><span class="hl-p">,</span></li>
+    <li style="--i:2"><span class="hl-k">"description"</span><span class="hl-p">: </span><span class="hl-s">"{profile.tagline}"</span><span class="hl-p">,</span></li>
+    <li style="--i:2"><span class="hl-k">"author"</span><span class="hl-p">: {'{'}</span></li>
+    <li style="--i:4"><span class="hl-k">"name"</span><span class="hl-p">: </span><span class="hl-s">"{profile.name}"</span><span class="hl-p">,</span></li>
+    <li style="--i:4"><span class="hl-k">"location"</span><span class="hl-p">: </span><span class="hl-s">"{profile.location}"</span><span class="hl-p">,</span></li>
+    <li style="--i:4"><span class="hl-k">"email"</span><span class="hl-p">: </span><span class="hl-s">"<a href={`mailto:${profile.email}`}>{profile.email}</a>"</span></li>
+    <li style="--i:2"><span class="hl-p">{'},'}</span></li>
+    <li style="--i:2"><span class="hl-k">"links"</span><span class="hl-p">: {'{'}</span></li>
+    {links.map((s, i) => (
+      <li style="--i:4"><span class="hl-k">"{s.key}"</span><span class="hl-p">: </span><span class="hl-s">"<a href={s.url} rel="noopener" target={s.url.startsWith('http') ? '_blank' : undefined}>{s.url}</a>"</span><span class="hl-p">{i < links.length - 1 ? ',' : ''}</span></li>
+    ))}
+    <li style="--i:2"><span class="hl-p">{'},'}</span></li>
+    <li style="--i:2"><span class="hl-k">"scripts"</span><span class="hl-p">: {'{'}</span></li>
+    <li style="--i:4"><span class="hl-k">"hire"</span><span class="hl-p">: </span><span class="hl-s">"<a href={`mailto:${profile.email}`}>npm run contact</a>"</span><span class="hl-p">,</span></li>
+    <li style="--i:4"><span class="hl-k">"coffee"</span><span class="hl-p">: </span><span class="hl-s">"echo ☕ && sleep 0"</span></li>
+    <li style="--i:2"><span class="hl-p">{'},'}</span></li>
+    <li style="--i:2"><span class="hl-k">"license"</span><span class="hl-p">: </span><span class="hl-s">"Open to chat"</span></li>
+    <li><span class="hl-p">{'}'}</span></li>
+  </ol>
+</div>

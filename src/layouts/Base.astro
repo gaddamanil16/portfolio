@@ -1,0 +1,160 @@
+---
+import '../styles/global.css';
+import Sidebar from '../components/Sidebar.astro';
+import Terminal from '../components/Terminal.astro';
+import StatusBar from '../components/StatusBar.astro';
+import { profile, nav } from '../data/site';
+import { getPosts } from '../lib/utils';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Fake filename shown in the editor tab, e.g. "experience.ts" */
+  file?: string;
+  /** Breadcrumb trail */
+  crumbs?: string[];
+  type?: 'website' | 'article';
+}
+const { title, description = profile.description, file, crumbs, type = 'website' } = Astro.props;
+
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const navMatch = nav.find((n) => n.href === path);
+const tabFile = file ?? navMatch?.label ?? 'untitled';
+const trail = crumbs ?? ['portfolio', tabFile];
+const fullTitle = title ? `${title} · ${profile.name}` : `${profile.name} — ${profile.role}`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const posts = await getPosts();
+---
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title={`${profile.name} — Blog`} href="/rss.xml" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={type} />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="theme-color" content="#1e1e1e" />
+    <!-- Runs before first paint: no theme flash. Stored choice wins, else system preference. -->
+    <script is:inline>
+      (function () {
+        var root = document.documentElement;
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        function stored() { try { return localStorage.getItem('theme'); } catch (e) { return null; } }
+        function apply(t) {
+          root.dataset.theme = t;
+          var m = document.querySelector('meta[name="theme-color"]');
+          if (m) m.setAttribute('content', t === 'dark' ? '#1e1e1e' : '#f3f3f3');
+          document.dispatchEvent(new CustomEvent('themechange', { detail: t }));
+        }
+        root.dataset.theme = stored() || (mq.matches ? 'dark' : 'light');
+        window.__setTheme = function (t) {
+          if (t === 'system') { try { localStorage.removeItem('theme'); } catch (e) {} apply(mq.matches ? 'dark' : 'light'); return; }
+          try { localStorage.setItem('theme', t); } catch (e) {}
+          apply(t);
+        };
+        window.__getTheme = function () { return root.dataset.theme; };
+        mq.addEventListener('change', function (e) { if (!stored()) apply(e.matches ? 'dark' : 'light'); });
+      })();
+    </script>
+  </head>
+  <body data-path={path} data-file={tabFile}>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="titlebar">
+      <button class="icon-btn menu-btn" id="menu-btn" aria-label="Toggle file explorer" aria-expanded="false" aria-controls="sidebar">☰</button>
+      <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="title">{tabFile} — portfolio — {profile.name}</span>
+      <button class="icon-btn" data-theme-toggle aria-label="Toggle light/dark theme" title="Toggle theme">
+        <span data-theme-icon aria-hidden="true">◐</span>
+      </button>
+    </header>
+
+    <div class="workbench">
+      <Sidebar path={path} posts={posts.slice(0, 5)} />
+      <div class="scrim" id="scrim"></div>
+
+      <div class="main">
+        <div class="tabs" id="tabs" role="tablist" aria-label="Open files">
+          <div class="tab active" role="presentation"><a href={path} role="tab" aria-selected="true">{tabFile}</a></div>
+        </div>
+        <div class="crumbs" aria-label="Breadcrumb">{trail.map((c) => <span>{c}</span>)}</div>
+        <main class="content" id="main" tabindex="-1">
+          <div class="page"><slot /></div>
+        </main>
+        <Terminal posts={posts} />
+      </div>
+    </div>
+
+    <StatusBar file={tabFile} />
+
+    <script>
+      // ---------- theme toggle ----------
+      const w = window as any;
+      const syncIcon = () => {
+        const dark = w.__getTheme?.() === 'dark';
+        document.querySelectorAll<HTMLElement>('[data-theme-icon]').forEach((el) => (el.textContent = dark ? '☾' : '☀'));
+        document.querySelectorAll<HTMLElement>('[data-theme-label]').forEach((el) => (el.textContent = dark ? 'Dark' : 'Light'));
+      };
+      document.querySelectorAll('[data-theme-toggle]').forEach((b) =>
+        b.addEventListener('click', () => w.__setTheme(w.__getTheme() === 'dark' ? 'light' : 'dark')),
+      );
+      document.addEventListener('themechange', syncIcon);
+      syncIcon();
+
+      // ---------- mobile sidebar ----------
+      const btn = document.getElementById('menu-btn')!;
+      const setNav = (open: boolean) => {
+        document.body.classList.toggle('nav-open', open);
+        btn.setAttribute('aria-expanded', String(open));
+      };
+      btn.addEventListener('click', () => setNav(!document.body.classList.contains('nav-open')));
+      document.getElementById('scrim')!.addEventListener('click', () => setNav(false));
+      document.addEventListener('keydown', (e) => e.key === 'Escape' && setNav(false));
+
+      // ---------- editor tabs (remembered per browser session) ----------
+      type Tab = { href: string; label: string };
+      const tabsEl = document.getElementById('tabs')!;
+      const here: Tab = { href: document.body.dataset.path!, label: document.body.dataset.file! };
+      let tabs: Tab[] = [];
+      try { tabs = JSON.parse(sessionStorage.getItem('tabs') || '[]'); } catch {}
+      if (!tabs.length && here.href !== '/') tabs.push({ href: '/', label: 'README.md' });
+      if (!tabs.some((t) => t.href === here.href)) tabs.push(here);
+      const save = () => { try { sessionStorage.setItem('tabs', JSON.stringify(tabs)); } catch {} };
+      const render = () => {
+        tabsEl.replaceChildren(
+          ...tabs.map((t) => {
+            const active = t.href === here.href;
+            const div = document.createElement('div');
+            div.className = 'tab' + (active ? ' active' : '');
+            div.setAttribute('role', 'presentation');
+            const a = document.createElement('a');
+            a.href = t.href; a.textContent = t.label;
+            a.setAttribute('role', 'tab'); a.setAttribute('aria-selected', String(active));
+            const x = document.createElement('button');
+            x.className = 'close'; x.type = 'button'; x.textContent = '×';
+            x.setAttribute('aria-label', 'Close ' + t.label);
+            x.addEventListener('click', () => {
+              const i = tabs.findIndex((o) => o.href === t.href);
+              tabs.splice(i, 1);
+              save();
+              if (active) location.href = (tabs[i] || tabs[i - 1] || { href: '/' }).href;
+              else render();
+            });
+            div.append(a, x);
+            return div;
+          }),
+        );
+        tabsEl.querySelector('.active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      };
+      save();
+      render();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,10 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { getPosts, tagCounts, slugifyTag } from '../../../lib/utils';
+const tags = tagCounts(await getPosts());
+---
+<Base title="Tags" file="tags/" crumbs={['portfolio', 'blog', 'tags']}>
+  <h1 class="page-title">Tags</h1>
+  <p class="lead"><a href="/blog">← all posts</a></p>
+  <div class="tags">{tags.map(([t, n]) => <a class="tag" href={`/blog/tags/${slugifyTag(t)}`}>#{t} ({n})</a>)}</div>
+</Base>

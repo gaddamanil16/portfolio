@@ -1,0 +1,23 @@
+---
+import { projects } from '../data/projects';
+interface Props { featured?: boolean }
+const { featured = false } = Astro.props;
+const items = featured ? projects.filter((p) => p.featured) : projects;
+---
+<div class="cards">
+  {items.map((p) => (
+    <article class="card">
+      <header><h3>{p.name}</h3><span class={`status ${p.status}`}>{p.status}</span></header>
+      {p.org && <div class="cmt">@ {p.org}</div>}
+      <p>{p.description}</p>
+      <div class="tags">{p.tech.map((t) => <span class="tag">{t}</span>)}</div>
+      <footer>
+        <span class="cmt">{p.year}</span>
+        <span class="links">
+          {p.repo && <a href={p.repo} rel="noopener">repo ↗</a>}
+          {p.demo && <a href={p.demo} rel="noopener">demo ↗</a>}
+        </span>
+      </footer>
+    </article>
+  ))}
+</div>

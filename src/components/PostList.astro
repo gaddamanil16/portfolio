@@ -1,0 +1,19 @@
+---
+import { fmtDate, minutesRead, slugifyTag, type Post } from '../lib/utils';
+interface Props { posts: Post[] }
+const { posts } = Astro.props;
+---
+{posts.length === 0 ? <p class="empty">No posts yet. Add a .md file to src/content/blog/.</p> : (
+  <ul class="posts">
+    {posts.map((p) => (
+      <li>
+        <div class="post-top">
+          <a class="post-title" href={`/blog/${p.id}`}>{p.data.title}{p.data.draft && <span class="draft-pill">draft</span>}{p.data.externalUrl && <span class="ext-pill">Medium ↗</span>}</a>
+          <span class="post-meta"><time datetime={p.data.date.toISOString()}>{fmtDate(p.data.date)}</time>{!p.data.externalUrl && ` · ${minutesRead(p)} min read`}</span>
+        </div>
+        <p class="post-desc">{p.data.description}</p>
+        <div class="tags">{p.data.tags.map((t) => <a class="tag" href={`/blog/tags/${slugifyTag(t)}`}>#{t}</a>)}</div>
+      </li>
+    ))}
+  </ul>
+)}

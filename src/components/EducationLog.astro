@@ -1,0 +1,23 @@
+---
+import { education } from '../data/education';
+import { fmtRange, fakeHash } from '../lib/utils';
+interface Props { limit?: number }
+const { limit } = Astro.props;
+const items = education.slice(0, limit);
+---
+<ol class="gitlog">
+  {items.map((e) => (
+    <li>
+      <div class="commit-line">
+        <span>commit {fakeHash(e.school + e.degree)}</span>
+        <span class="refs">(tag: <span class="h">{e.degree.toLowerCase().replace(/[^a-z]/g, '')}</span>)</span>
+      </div>
+      <div class="commit-meta">{[fmtRange(e.start, e.end), e.location, e.gpa && `GPA ${e.gpa}`].filter(Boolean).join(' · ') || 'dates: TODO'}</div>
+      <h3 class="commit-title">{e.degree}, {e.field}</h3>
+      <div class="commit-body">
+        <p class="sum">{e.school}</p>
+        {e.notes && <ul>{e.notes.map((n) => <li>{n}</li>)}</ul>}
+      </div>
+    </li>
+  ))}
+</ol>

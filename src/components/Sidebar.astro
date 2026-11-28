@@ -1,0 +1,91 @@
+---
+import { nav, blogNav, profile } from '../data/site';
+import { avatar } from '../data/avatar';
+import { social } from '../data/social';
+import type { Post } from '../lib/utils';
+
+interface Props { path: string; posts: Post[] }
+const { path, posts } = Astro.props;
+const ext = (i: string) => ({ md: 'MD', ts: 'TS', tsx: 'TSX', json: '{}', rss: 'RSS' })[i];
+---
+<aside class="sidebar" id="sidebar" aria-label="File explorer">
+  <div class="avatar-box">
+    <pre class="avatar-pre" id="avatar" role="img" aria-label={avatar.label}>{avatar.frames.idle}</pre>
+    <div class="avatar-name">{profile.name}</div>
+    <div class="avatar-role">{profile.role}</div>
+  </div>
+
+  <div class="explorer-head" id="explorer-label">Explorer</div>
+  <nav aria-labelledby="explorer-label">
+    <ul class="tree">
+      <li><span class="folder">▾ {profile.handle}-portfolio/</span>
+        <ul class="depth-1">
+          {nav.map((n) => (
+            <li>
+              <a href={n.href} title={n.hint} aria-current={path === n.href ? 'page' : undefined}>
+                <span class={`ficon ${n.icon}`} aria-hidden="true">{ext(n.icon)}</span>{n.label}
+              </a>
+            </li>
+          ))}
+          <li>
+            <a href={blogNav.href} aria-current={path === '/blog' ? 'page' : undefined}>
+              <span class="ficon" aria-hidden="true">▾</span>blog/
+            </a>
+            <ul class="depth-1" style="padding-left:12px">
+              {posts.map((p) => (
+                <li>
+                  <a href={`/blog/${p.id}`} aria-current={path === `/blog/${p.id}` ? 'page' : undefined} title={p.data.title}>
+                    <span class="ficon md" aria-hidden="true">MD</span>{p.id}.md
+                  </a>
+                </li>
+              ))}
+              <li><a class="more" href="/blog">… all posts</a></li>
+              <li><a class="more" href="/rss.xml"><span class="ficon rss" aria-hidden="true">RSS</span>rss.xml</a></li>
+            </ul>
+          </li>
+        </ul>
+      </li>
+    </ul>
+  </nav>
+  <div class="side-foot">
+    <div class="side-links">
+      {social.filter((s) => s.url && ['linkedin', 'medium', 'youtube', 'instagram', 'github', 'resume'].includes(s.key)).map((s) => (
+        <a href={s.url} rel="noopener" target={s.url.startsWith('http') ? '_blank' : undefined}>{s.label.replace(' (PDF)', '')}↗</a>
+      ))}
+    </div>
+    <kbd>Ctrl</kbd>+<kbd>`</kbd> toggles the terminal
+  </div>
+</aside>
+
+<script>
+  import { avatar } from '../data/avatar';
+  const el = document.getElementById('avatar');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (el && !reduced) {
+    const rand = ([a, b]: [number, number]) => a + Math.random() * (b - a);
+    const { idle, blink, wink } = avatar.frames;
+    const set = (s: string) => (el.textContent = s);
+    const blinkLoop = () => {
+      setTimeout(() => {
+        const f = Math.random() < 0.25 ? wink : blink;
+        set(f);
+        setTimeout(() => { set(idle); blinkLoop(); }, 140);
+      }, rand(avatar.blinkEveryMs));
+    };
+    const glitchLoop = () => {
+      setTimeout(() => {
+        const chars = avatar.glitchChars;
+        let n = 0;
+        const tick = () => {
+          if (n++ >= 4) { el.classList.remove('glitch'); set(idle); return glitchLoop(); }
+          el.classList.add('glitch');
+          set(idle.replace(/[^\s]/g, (c) => (Math.random() < 0.07 ? chars[Math.floor(Math.random() * chars.length)] : c)));
+          setTimeout(tick, 60);
+        };
+        tick();
+      }, rand(avatar.glitchEveryMs));
+    };
+    blinkLoop();
+    glitchLoop();
+  }
+</script>

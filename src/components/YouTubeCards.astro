@@ -1,0 +1,47 @@
+---
+import { getLatestVideos, thumb, watchUrl } from '../lib/youtube';
+import { fmtDate } from '../lib/utils';
+interface Props { embed?: boolean }
+const { embed = true } = Astro.props;
+const { videos } = await getLatestVideos();
+---
+<div class="vids">
+  {videos.map((v) => (
+    <article class="vid">
+      {embed ? (
+        <button type="button" class="vid-thumb yt-lite" data-yt={v.id} aria-label={`Play video: ${v.title}`}>
+          <img src={thumb(v.id)} alt="" width="480" height="360" loading="lazy" decoding="async" />
+          <span class="play" aria-hidden="true">▶</span>
+        </button>
+      ) : (
+        <a class="vid-thumb" href={watchUrl(v.id)} rel="noopener" target="_blank" aria-label={`Watch on YouTube: ${v.title}`}>
+          <img src={thumb(v.id)} alt="" width="480" height="360" loading="lazy" decoding="async" />
+          <span class="play" aria-hidden="true">▶</span>
+        </a>
+      )}
+      <div class="vid-body">
+        <h3><a href={watchUrl(v.id)} rel="noopener" target="_blank">{v.title}</a></h3>
+        <time class="cmt" datetime={v.published}>{fmtDate(new Date(v.published))}</time>
+      </div>
+    </article>
+  ))}
+</div>
+
+{embed && (
+  <script>
+    // Click-to-load: swap the thumbnail for a privacy-friendly (youtube-nocookie) iframe only when clicked.
+    document.querySelectorAll<HTMLButtonElement>('.yt-lite').forEach((btn) =>
+      btn.addEventListener('click', () => {
+        const f = document.createElement('iframe');
+        f.src = `https://www.youtube-nocookie.com/embed/${btn.dataset.yt}?autoplay=1&rel=0`;
+        f.title = btn.getAttribute('aria-label')?.replace('Play video: ', '') ?? 'YouTube video';
+        f.allow = 'accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen';
+        f.allowFullscreen = true;
+        f.referrerPolicy = 'strict-origin-when-cross-origin';
+        btn.replaceWith(f);
+        f.classList.add('vid-frame');
+        f.focus();
+      }),
+    );
+  </script>
+)}

@@ -1,0 +1,13 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import { getPosts, tagCounts, slugifyTag } from '../../lib/utils';
+const posts = await getPosts();
+const tags = tagCounts(posts);
+---
+<Base title="Blog" description="Notes, write-ups and thoughts." file="blog/" crumbs={['portfolio', 'blog']}>
+  <h1 class="page-title">Blog<span class="c"> // {posts.length} posts</span></h1>
+  <p class="lead">Notes and write-ups, also on <a href="https://medium.com/@anilgaddamatwork" rel="noopener">Medium</a>. <a href="/rss.xml">RSS feed</a> · <a href="/blog/tags">all tags</a></p>
+  <div class="tags" style="margin-bottom:20px">{tags.map(([t, n]) => <a class="tag" href={`/blog/tags/${slugifyTag(t)}`}>#{t} ({n})</a>)}</div>
+  <PostList posts={posts} />
+</Base>

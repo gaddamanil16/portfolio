@@ -1,0 +1,23 @@
+---
+import { certifications } from '../data/certifications';
+import { fmtMonth } from '../lib/utils';
+interface Props { limit?: number }
+const { limit } = Astro.props;
+const items = certifications.slice(0, limit);
+---
+<div class="table-wrap">
+<table class="ls">
+  <thead><tr><th scope="col">mode</th><th scope="col">name</th><th scope="col">issuer</th><th scope="col">issued</th><th scope="col">credential</th></tr></thead>
+  <tbody>
+    {items.map((c) => (
+      <tr>
+        <td class="perm">-rw-r--r--</td>
+        <td class="nm">{c.url ? <a href={c.url} rel="noopener">{c.name}</a> : c.name}</td>
+        <td>{c.issuer}</td>
+        <td>{fmtMonth(c.date) || '—'}{c.expires ? <span class="cmt"> (exp {fmtMonth(c.expires)})</span> : ''}</td>
+        <td>{c.credentialId ?? '—'}</td>
+      </tr>
+    ))}
+  </tbody>
+</table>
+</div>

@@ -1,0 +1,19 @@
+---
+import { profile } from '../data/site';
+interface Props { file: string }
+const { file } = Astro.props;
+const lang = file.endsWith('.ts') ? 'TypeScript' : file.endsWith('.tsx') ? 'TypeScript React' : file.endsWith('.json') ? 'JSON' : 'Markdown';
+---
+<footer class="statusbar" role="contentinfo">
+  <div>
+    <span class="item" title="Current branch">⎇ main</span>
+    <span class="item hide-sm" title="Problems">⊗ 0 &nbsp;⚠ 0</span>
+    {profile.status && <a class="item" href="/social" title="Contact me"><span class="dot"></span>{profile.status}</a>}
+  </div>
+  <div>
+    <button type="button" id="term-toggle" aria-expanded="false" aria-controls="panel" title="Toggle terminal (Ctrl+`)">&gt;_ Terminal</button>
+    <span class="item hide-sm">{lang}</span>
+    <span class="item hide-sm">UTF-8</span>
+    <button type="button" data-theme-toggle title="Toggle theme"><span data-theme-icon aria-hidden="true">☾</span> <span data-theme-label>Dark</span></button>
+  </div>
+</footer>

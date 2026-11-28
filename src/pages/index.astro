@@ -1,0 +1,87 @@
+---
+import Base from '../layouts/Base.astro';
+import EducationLog from '../components/EducationLog.astro';
+import ExperienceLog from '../components/ExperienceLog.astro';
+import ProjectCards from '../components/ProjectCards.astro';
+import Badges from '../components/Badges.astro';
+import YouTubeCards from '../components/YouTubeCards.astro';
+import PostList from '../components/PostList.astro';
+import { profile } from '../data/site';
+import { social } from '../data/social';
+import { certifications } from '../data/certifications';
+import { getPosts } from '../lib/utils';
+const posts = (await getPosts()).slice(0, 3);
+---
+<Base crumbs={['portfolio', 'README.md']}>
+  <section class="hero" id="about">
+    <div class="prompt"><b>$</b> whoami</div>
+    <h1>Hi, I'm <span class="grad">{profile.name}</span>.</h1>
+    <p>{profile.tagline}</p>
+    <p class="role">{profile.roleLong} · {profile.location}</p>
+    <div class="cta">
+      <a class="btn primary" href="/projects">View projects</a>
+      <a class="btn" href="/blog">Read the blog</a>
+      <a class="btn" href="/social">Get in touch</a>
+      <a class="btn" href={profile.resume} rel="noopener">Résumé ↓</a>
+    </div>
+  </section>
+
+  <section class="sect">
+    <div class="sect-head"><h2>about.md</h2><a class="more-link" href={profile.resume} rel="noopener">résumé.pdf ↓</a></div>
+    <div class="about-wrap">
+      <figure class="portrait">
+        <img src={profile.photo.src} alt={profile.photo.alt} width={profile.photo.width} height={profile.photo.height} loading="lazy" decoding="async" />
+        <figcaption>{profile.location}</figcaption>
+      </figure>
+      <div>
+        <div class="prose-md">{profile.about.map((p) => <p>{p}</p>)}</div>
+        <dl class="skillgroups">
+          {profile.skillGroups.map((g) => (<><dt>{g.label}</dt><dd class="tags">{g.items.map((s) => <span class="tag">{s}</span>)}</dd></>))}
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="sect">
+    <div class="sect-head"><h2>highlights</h2></div>
+    <div class="stats">{profile.highlights.map((h) => <div class="stat"><div class="v">{h.value}</div><div class="l">{h.label}</div></div>)}</div>
+  </section>
+
+  <section class="sect">
+    <div class="sect-head"><h2>experience.ts</h2><a class="more-link" href="/experience">git log --all →</a></div>
+    <ExperienceLog limit={2} />
+  </section>
+
+  <section class="sect">
+    <div class="sect-head"><h2>projects.tsx</h2><a class="more-link" href="/projects">all projects →</a></div>
+    <ProjectCards featured />
+  </section>
+
+  <section class="sect">
+    <div class="sect-head"><h2>latest posts</h2><a class="more-link" href="/blog">all posts →</a></div>
+    <PostList posts={posts} />
+  </section>
+
+  <section class="sect">
+    <div class="sect-head"><h2>media.tsx</h2><a class="more-link" href="/media">watch &amp; follow →</a></div>
+    <YouTubeCards embed={false} />
+  </section>
+
+  <div class="grid-2">
+    <section class="sect">
+      <div class="sect-head"><h2>education.md</h2><a class="more-link" href="/education">more →</a></div>
+      <EducationLog limit={1} />
+    </section>
+    <section class="sect">
+      <div class="sect-head"><h2>achievements.ts</h2><a class="more-link" href="/achievements">all badges →</a></div>
+      <Badges mini />
+      <div class="sect-head" style="margin-top:28px"><h2>certifications.json</h2><a class="more-link" href="/certifications">{certifications.length} total →</a></div>
+      <ul style="margin:0;padding-left:18px">{certifications.slice(0, 3).map((c) => <li>{c.name}</li>)}</ul>
+    </section>
+  </div>
+
+  <section class="sect">
+    <div class="sect-head"><h2>links</h2><a class="more-link" href="/social">package.json →</a></div>
+    <div class="tags">{social.filter((s) => s.url).map((s) => <a class="tag" href={s.url} rel="noopener">{s.label} ↗</a>)}</div>
+  </section>
+</Base>

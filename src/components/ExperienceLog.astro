@@ -1,0 +1,24 @@
+---
+import { experience } from '../data/experience';
+import { fakeHash } from '../lib/utils';
+interface Props { limit?: number }
+const { limit } = Astro.props;
+const items = experience.slice(0, limit);
+---
+<ol class="gitlog">
+  {items.map((e) => (
+    <li class={e.current ? 'head' : ''}>
+      <div class="commit-line">
+        <span>commit {fakeHash(e.company + e.role)}</span>
+        {e.current && <span class="refs">(<span class="h">HEAD</span> → main)</span>}
+      </div>
+      <div class="commit-meta">Author: {e.company}{e.location ? ` <${e.location}>` : ''}</div>
+      <h3 class="commit-title">{e.role} <span class="at">@</span> {e.url ? <a href={e.url}>{e.company}</a> : e.company}</h3>
+      <div class="commit-body">
+        <p class="sum">{e.summary}</p>
+        <ul>{e.bullets.map((b) => <li>{b}</li>)}</ul>
+      </div>
+      <div class="tags">{e.stack.map((s) => <span class="tag">{s}</span>)}</div>
+    </li>
+  ))}
+</ol>
