@@ -19,3 +19,4 @@ pnpm-debug.log*
 *.swp
 # screenshots from local testing
 .screenshots/
+vercel_passkey
