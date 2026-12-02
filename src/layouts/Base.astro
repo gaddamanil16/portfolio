@@ -3,6 +3,7 @@ import '../styles/global.css';
 import Sidebar from '../components/Sidebar.astro';
 import Terminal from '../components/Terminal.astro';
 import StatusBar from '../components/StatusBar.astro';
+import Analytics from '@vercel/analytics/astro';
 import { profile, nav } from '../data/site';
 import { getPosts } from '../lib/utils';
 
@@ -63,11 +64,6 @@ const posts = await getPosts();
         mq.addEventListener('change', function (e) { if (!stored()) apply(e.matches ? 'dark' : 'light'); });
       })();
     </script>
-    <!-- Vercel Web Analytics: cookie-free, no personal data. Only served on Vercel deployments (404s harmlessly locally). -->
-    <script is:inline>
-      window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
-    </script>
-    <script is:inline defer src="/_vercel/insights/script.js"></script>
   </head>
   <body data-path={path} data-file={tabFile}>
     <a class="skip" href="#main">Skip to content</a>
@@ -98,6 +94,7 @@ const posts = await getPosts();
     </div>
 
     <StatusBar file={tabFile} />
+    <Analytics />
 
     <script>
       // ---------- theme toggle ----------
