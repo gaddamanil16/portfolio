@@ -1,8 +1,10 @@
 ---
 import { projects } from '../data/projects';
-interface Props { featured?: boolean }
-const { featured = false } = Astro.props;
-const items = featured ? projects.filter((p) => p.featured) : projects;
+interface Props { featured?: boolean; category?: 'professional' | 'personal' }
+const { featured = false, category } = Astro.props;
+const items = projects
+  .filter((p) => !featured || p.featured)
+  .filter((p) => !category || p.category === category);
 ---
 <div class="cards">
   {items.map((p) => (
@@ -16,6 +18,7 @@ const items = featured ? projects.filter((p) => p.featured) : projects;
         <span class="links">
           {p.repo && <a href={p.repo} rel="noopener">repo ↗</a>}
           {p.demo && <a href={p.demo} rel="noopener">demo ↗</a>}
+          {!p.repo && p.category === 'personal' && p.status === 'experiment' && <span class="cmt">private repo</span>}
         </span>
       </footer>
     </article>

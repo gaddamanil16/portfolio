@@ -9,8 +9,8 @@ export const profile = {
   roleLong: 'Senior Software Engineer · Machine Learning & Distributed Systems',
   location: 'Toronto, Ontario',
   email: 'anilgaddamatwork@gmail.com',
-  status: 'Toronto · U.S. TN eligible', // shown in the status bar; set to '' to hide
-  tagline: 'I architect multi-agent AI systems, ML platforms and distributed data pipelines.',
+  status: 'Toronto', // shown in the status bar; set to '' to hide
+  tagline: 'I build AI systems and data platforms that help teams move faster, and tools people actually use.',
   description:
     'Anil Gaddam — Senior Software Engineer (ML & distributed systems) in Toronto. Multi-agent AI, RAG, streaming pipelines, SRE automation.',
   photo: { src: '/anil.jpg', alt: 'Portrait of Anil Gaddam', width: 560, height: 842 },
@@ -18,7 +18,7 @@ export const profile = {
   about: [
     'Senior Software Engineer with 9+ years of experience architecting scalable ML platforms, multi-agent AI systems, and distributed data pipelines.',
     'I design and deploy production-grade multi-agent orchestration systems (Google ADK, RAG-enabled knowledge retrieval) for enterprise-wide SRE automation, with strong observability and scaled deployment across OpenShift and GCP.',
-    'Skilled in Python, cloud-native ML orchestration (Airflow, Kubeflow) and CI/CD automation (GitLab, GitHub Actions) across hybrid cloud environments. Canadian citizen, U.S. TN eligible (no H-1B sponsorship required).',
+    'Skilled in Python, cloud-native ML orchestration (Airflow, Kubeflow) and CI/CD automation (GitLab, GitHub Actions) across hybrid cloud environments.',
   ],
   skillGroups: [
     { label: 'Languages', items: ['Java', 'Node.js', 'Python', 'SQL'] },

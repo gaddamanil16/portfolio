@@ -2,8 +2,17 @@
 import Base from '../layouts/Base.astro';
 import ProjectCards from '../components/ProjectCards.astro';
 ---
-<Base title="Projects" description="Things I have built — tech tags, repos and demos." file="projects.tsx">
+<Base title="Projects" description="Things I have built: personal projects, sports analytics experiments and professional systems." file="projects.tsx">
   <h1 class="page-title">Projects<span class="c"> // projects.tsx</span></h1>
-  <p class="lead">Things I have built — tech tags, repos and demos.</p>
-  <ProjectCards />
+  <p class="lead">Things I build for fun and things I build for work.</p>
+
+  <section class="sect">
+    <div class="sect-head"><h2>personal</h2></div>
+    <ProjectCards category="personal" />
+  </section>
+
+  <section class="sect">
+    <div class="sect-head"><h2>professional</h2></div>
+    <ProjectCards category="professional" />
+  </section>
 </Base>

@@ -1,13 +1,14 @@
 ---
 import Base from '../layouts/Base.astro';
 import EducationLog from '../components/EducationLog.astro';
-import ExperienceLog from '../components/ExperienceLog.astro';
 import ProjectCards from '../components/ProjectCards.astro';
 import Badges from '../components/Badges.astro';
 import YouTubeCards from '../components/YouTubeCards.astro';
 import PostList from '../components/PostList.astro';
 import { profile } from '../data/site';
 import { social } from '../data/social';
+import { experience } from '../data/experience';
+import { impact, likes, interests, toolbox } from '../data/home';
 import { certifications } from '../data/certifications';
 import { getPosts } from '../lib/utils';
 const posts = (await getPosts()).slice(0, 3);
@@ -19,15 +20,15 @@ const posts = (await getPosts()).slice(0, 3);
     <p>{profile.tagline}</p>
     <p class="role">{profile.roleLong} · {profile.location}</p>
     <div class="cta">
-      <a class="btn primary" href="/projects">View projects</a>
-      <a class="btn" href="/blog">Read the blog</a>
+      <a class="btn primary" href="#building">What I'm building</a>
       <a class="btn" href="/social">Get in touch</a>
+      <a class="btn" href="/experience">Work experience</a>
       <a class="btn" href={profile.resume} rel="noopener">Résumé ↓</a>
     </div>
   </section>
 
   <section class="sect">
-    <div class="sect-head"><h2>about.md</h2><a class="more-link" href={profile.resume} rel="noopener">résumé.pdf ↓</a></div>
+    <div class="sect-head"><h2>about.md</h2></div>
     <div class="about-wrap">
       <figure class="portrait">
         <img src={profile.photo.src} alt={profile.photo.alt} width={profile.photo.width} height={profile.photo.height} loading="lazy" decoding="async" />
@@ -35,26 +36,54 @@ const posts = (await getPosts()).slice(0, 3);
       </figure>
       <div>
         <div class="prose-md">{profile.about.map((p) => <p>{p}</p>)}</div>
-        <dl class="skillgroups">
-          {profile.skillGroups.map((g) => (<><dt>{g.label}</dt><dd class="tags">{g.items.map((s) => <span class="tag">{s}</span>)}</dd></>))}
-        </dl>
+        <div class="sect-head" style="margin-top:18px"><h2>toolbox</h2><a class="more-link" href="/experience">full stack →</a></div>
+        <div class="tags">{toolbox.map((s) => <span class="tag">{s}</span>)}</div>
       </div>
     </div>
   </section>
 
   <section class="sect">
-    <div class="sect-head"><h2>highlights</h2></div>
-    <div class="stats">{profile.highlights.map((h) => <div class="stat"><div class="v">{h.value}</div><div class="l">{h.label}</div></div>)}</div>
+    <div class="sect-head"><h2>what i help businesses achieve</h2></div>
+    <div class="cards">
+      {impact.map((i) => (
+        <article class="card">
+          <header><h3>{i.title}</h3></header>
+          <div class="impact-metric"><span class="v">{i.metric}</span> <span class="cmt">{i.metricLabel}</span></div>
+          <p>{i.body}</p>
+          <div class="tags">{i.tags.map((t) => <span class="tag">{t}</span>)}</div>
+        </article>
+      ))}
+    </div>
   </section>
 
-  <section class="sect">
-    <div class="sect-head"><h2>experience.ts</h2><a class="more-link" href="/experience">git log --all →</a></div>
-    <ExperienceLog limit={2} />
+  <section class="sect" id="building">
+    <div class="sect-head"><h2>what i'm building</h2><a class="more-link" href="/projects">all projects →</a></div>
+    <ProjectCards featured category="personal" />
   </section>
 
+  <div class="grid-2">
+    <section class="sect">
+      <div class="sect-head"><h2>what i like doing</h2></div>
+      <ul class="likes">{likes.map((l) => <li><strong>{l.title}.</strong> {l.body}</li>)}</ul>
+    </section>
+    <section class="sect">
+      <div class="sect-head"><h2>my interests</h2></div>
+      <h3 class="interest-head">{interests.headline}</h3>
+      <div class="prose-md">{interests.body.map((p) => <p>{p}</p>)}</div>
+      <div class="tags">{interests.tags.map((t) => <span class="tag">{t}</span>)}</div>
+    </section>
+  </div>
+
   <section class="sect">
-    <div class="sect-head"><h2>projects.tsx</h2><a class="more-link" href="/projects">all projects →</a></div>
-    <ProjectCards featured />
+    <div class="sect-head"><h2>where i've worked</h2><a class="more-link" href="/experience">full experience →</a></div>
+    <ul class="exp-teaser">
+      {experience.map((e) => (
+        <li>
+          <strong>{e.role}</strong> <span class="cmt">@ {e.company}{e.location ? ` · ${e.location}` : ''}</span>
+          <div>{e.summary}</div>
+        </li>
+      ))}
+    </ul>
   </section>
 
   <section class="sect">
